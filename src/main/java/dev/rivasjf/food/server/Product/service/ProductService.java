@@ -1,5 +1,6 @@
 package dev.rivasjf.food.server.Product.service;
 
+import dev.rivasjf.food.server.Exeptions.NotFoundException;
 import dev.rivasjf.food.server.Product.dto.ProductCreateDto;
 import dev.rivasjf.food.server.Product.dto.ProductResponseDto;
 import dev.rivasjf.food.server.Product.dto.ProductUpdateDto;
@@ -34,7 +35,7 @@ public class ProductService implements IProductService{
     @Override
     public ProductResponseDto updateProduct(Long productId, ProductUpdateDto productUpdateDto) {
         Product product = repo.findById(productId)
-                .orElseThrow(() -> new RuntimeException("Not found Product with id: "+productId));
+                .orElseThrow(() -> new NotFoundException("Not found Product with id: "+productId));
         productUpdateDto.applyPatch(product);
         return mapper.toDto(repo.save(product));
     }
@@ -42,7 +43,7 @@ public class ProductService implements IProductService{
     @Override
     public void deleteProduct(Long productId) {
         if (!repo.existsById(productId)) {
-            throw new RuntimeException("Not found Product with id: "+productId);
+            throw new NotFoundException("Not found Product with id: "+productId);
         }
         repo.deleteById(productId);
     }
