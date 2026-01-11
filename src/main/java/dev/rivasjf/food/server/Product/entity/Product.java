@@ -1,0 +1,37 @@
+package dev.rivasjf.food.server.Product.entity;
+
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
+@Getter @Setter
+@Builder @NoArgsConstructor @AllArgsConstructor
+@Entity
+@Table(name = "products")
+public class Product {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, length = 100)
+    private String name;
+
+    @Column(nullable = false, precision = 8, scale = 2)
+    private BigDecimal price;
+
+    @Column(nullable = false)
+    @Builder.Default
+    private boolean active = true;
+
+    @Column(nullable = false)
+    private LocalDate create_at;
+
+    @PrePersist
+    public void prePersist() {
+        if (this.create_at == null) {
+            this.create_at = LocalDate.now();
+        }
+    }
+}

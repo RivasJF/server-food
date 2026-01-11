@@ -1,0 +1,49 @@
+package dev.rivasjf.food.server.Product.service;
+
+import dev.rivasjf.food.server.Product.dto.ProductCreateDto;
+import dev.rivasjf.food.server.Product.dto.ProductResponseDto;
+import dev.rivasjf.food.server.Product.dto.ProductUpdateDto;
+import dev.rivasjf.food.server.Product.entity.Product;
+import dev.rivasjf.food.server.Product.mapper.mapper;
+import dev.rivasjf.food.server.Product.repository.ProductRepository;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+public class ProductService implements IProductService{
+
+    final private ProductRepository repo;
+    public ProductService(ProductRepository repo) { this.repo = repo; }
+
+
+    @Override
+    public List<ProductResponseDto> getAllProducts() {
+        return repo.findAll().stream()
+                .map(mapper::toDto)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public ProductResponseDto createProduct(ProductCreateDto productCreateDto) {
+        Product newProduct = mapper.toEntity(productCreateDto);
+        return mapper.toDto(repo.save(newProduct));
+    }
+
+    @Override
+    public ProductResponseDto updateProduct(Long productId, ProductUpdateDto productUpdateDto) {
+        Product product = repo.findById(productId)
+                .orElseThrow(() -> new RuntimeException("Not found Product with id: "+productId));
+        productUpdateDto.applyPatch(product);
+        return mapper.toDto(repo.save(product));
+    }
+
+    @Override
+    public void deleteProduct(Long productId) {
+        if (!repo.existsById(productId)) {
+            throw new RuntimeException("Not found Product with id: "+productId);
+        }
+        repo.deleteById(productId);
+    }
+}
