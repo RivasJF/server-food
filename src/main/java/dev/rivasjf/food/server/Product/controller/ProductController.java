@@ -30,8 +30,8 @@ public class ProductController {
             content = @Content(mediaType = "application/json", 
             array = @ArraySchema(schema = @Schema(implementation = ProductResponseDto.class))))
     @GetMapping()
-    public ResponseEntity<List<ProductResponseDto>> getAllProducts() {
-        return ResponseEntity.ok(ProductService.getAllProducts());
+    public ResponseEntity<List<ProductResponseDto>> getAllProductsActive() {
+        return ResponseEntity.ok(ProductService.getAllProductsActive());
     }
 
     @Operation(summary = "Create a new product", description = "Creates a new product with the provided details")

@@ -20,8 +20,8 @@ public class ProductService implements IProductService{
 
 
     @Override
-    public List<ProductResponseDto> getAllProducts() {
-        return repo.findAll().stream()
+    public List<ProductResponseDto> getAllProductsActive() {
+        return repo.findByActiveTrue().stream()
                 .map(mapper::toDto)
                 .collect(Collectors.toList());
     }
@@ -42,9 +42,9 @@ public class ProductService implements IProductService{
 
     @Override
     public void deleteProduct(Long productId) {
-        if (!repo.existsById(productId)) {
-            throw new NotFoundException("Not found Product with id: "+productId);
-        }
-        repo.deleteById(productId);
+        Product producto = repo.findById(productId)
+                        .orElseThrow(() -> new NotFoundException("Not found Product with id: "+productId));
+        producto.setActive(false);
+        repo.save(producto);
     }
 }

@@ -25,13 +25,13 @@ public class Product {
     @Builder.Default
     private boolean active = true;
 
-    @Column(nullable = false)
-    private LocalDate create_at;
+    @Column(nullable = false, name = "create_at")
+    private LocalDate createAt;
 
     @PrePersist
     public void prePersist() {
-        if (this.create_at == null) {
-            this.create_at = LocalDate.now();
+        if (this.createAt == null) {
+            this.createAt = LocalDate.now();
         }
     }
 }

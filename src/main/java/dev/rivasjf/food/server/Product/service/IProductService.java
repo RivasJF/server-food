@@ -8,7 +8,7 @@ import java.util.List;
 
 public interface IProductService {
 
-    List<ProductResponseDto> getAllProducts();
+    List<ProductResponseDto> getAllProductsActive();
     ProductResponseDto createProduct(ProductCreateDto productCreateDto);
     ProductResponseDto updateProduct(Long productId, ProductUpdateDto productUpdateDto);
     void deleteProduct(Long productId);
