@@ -1,7 +1,8 @@
 package dev.rivasjf.food.server.Exeptions;
 
-import dev.rivasjf.food.server.Exeptions.dto.ErrorResponse;
-import dev.rivasjf.food.server.Exeptions.dto.ValidationErrorResponse;
+import com.fasterxml.jackson.databind.exc.InvalidFormatException;
+import dev.rivasjf.food.server.Exeptions.dto.ApiError;
+import dev.rivasjf.food.server.Exeptions.dto.ApiResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -10,8 +11,6 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
-import tools.jackson.databind.exc.InvalidFormatException;
-import tools.jackson.databind.exc.UnrecognizedPropertyException;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -21,44 +20,9 @@ import java.util.stream.Collectors;
 @ControllerAdvice
 public class GlobalExceptionHandler {
 
-    // Manage NotFoundException
-    @ExceptionHandler(NotFoundException.class)
-    public ResponseEntity<ErrorResponse> handleNotFoundException(NotFoundException ex) {
-        ErrorResponse errorResponse = ErrorResponse.builder()
-                .status(HttpStatus.NOT_FOUND.value())
-                .message(ex.getMessage())
-                .timestamp(LocalDateTime.now())
-                .build();
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorResponse);
-    }
-
-    // Manage NoResourceFoundException
-    @ExceptionHandler(NoResourceFoundException.class)
-    public ResponseEntity<ErrorResponse> handleNoResourceFoundException(NoResourceFoundException ex) {
-        ErrorResponse errorResponse = ErrorResponse.builder()
-                .status(HttpStatus.NOT_FOUND.value())
-                .message("The requested resource was not found.")
-                .timestamp(LocalDateTime.now())
-                .build();
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorResponse);
-    }
-
-    // Manage Path error
-    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-    public ResponseEntity<ErrorResponse> handleMethodArgumentTypeMismatchException(MethodArgumentTypeMismatchException ex) {
-        String errorMessage = String.format("The parameter '%s' of value '%s' could not be converted to type '%s'",
-                ex.getName(), ex.getValue(), ex.getRequiredType().getSimpleName());
-        
-        ErrorResponse errorResponse = ErrorResponse.builder()
-                .status(HttpStatus.BAD_REQUEST.value())
-                .message(errorMessage)
-                .timestamp(LocalDateTime.now())
-                .build();
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
-    }
-
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ValidationErrorResponse> handlValidation(MethodArgumentNotValidException ex) {
+    public ResponseEntity<ApiResponse<Void>> handleValidation(MethodArgumentNotValidException ex) {
+
         Map<String,String> errors = new HashMap<>();
 
         ex.getBindingResult().getFieldErrors().forEach(error ->
@@ -66,52 +30,110 @@ public class GlobalExceptionHandler {
                         error.getDefaultMessage())
         );
 
-        ValidationErrorResponse errorResponse = ValidationErrorResponse.builder()
-                .status(HttpStatus.PERMANENT_REDIRECT.value())
-                .errors(errors)
+        ApiResponse<Void> errorResponses = ApiResponse.<Void>builder()
+                .success(false)
+                .error(ApiError.builder()
+                        .code(HttpStatus.BAD_REQUEST.name())
+                        .message("Validation error")
+                        .details(errors)
+                        .build())
                 .timestamp(LocalDateTime.now())
                 .build();
+
+        return ResponseEntity.badRequest().body(errorResponses);
+    }
+
+    // Manage NotFoundException
+    @ExceptionHandler(NotFoundException.class)
+    public ResponseEntity<ApiResponse<Void>> handleNotFoundException(NotFoundException ex) {
+
+        ApiResponse<Void> errorResponse = ApiResponse.<Void>builder()
+                .success(false)
+                .error(ApiError.builder()
+                        .code(HttpStatus.NOT_FOUND.name())
+                        .message(ex.getMessage())
+                        .build())
+                .timestamp(LocalDateTime.now())
+                .build();
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorResponse);
+    }
+
+    // Manage NoResourceFoundException
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ApiResponse<Void>> handleNoResourceFoundException(NoResourceFoundException ex) {
+        ApiResponse<Void> errorResponse = ApiResponse.<Void>builder()
+                .success(false)
+                .error(ApiError.builder()
+                        .code(HttpStatus.NOT_FOUND.name())
+                        .message("The requested resource was not found.")
+                        .build())
+                .timestamp(LocalDateTime.now())
+                .build();
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorResponse);
+    }
+
+    // Manage Path error
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ApiResponse<Void>> handleMethodArgumentTypeMismatchException(MethodArgumentTypeMismatchException ex) {
+        String errorDetails = String.format("The parameter '%s' of value '%s' could not be converted to type '%s'",
+                ex.getName(), ex.getValue(), ex.getRequiredType().getSimpleName());
+
+        ApiResponse<Void> errorResponse = ApiResponse.<Void>builder()
+                .success(false)
+                .error(ApiError.builder()
+                        .code(HttpStatus.BAD_REQUEST.name())
+                        .message("Invalid parameter type")
+                        .details(errorDetails)
+                        .build())
+                .timestamp(LocalDateTime.now())
+                .build();
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
+    }
+
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ApiResponse<Void>> handleUnknowField(HttpMessageNotReadableException ex) {
+        Object details = null;
+
+        // Obtenemos la causa raíz de la excepción
+        Throwable cause = ex.getCause();
+
+        if (cause instanceof InvalidFormatException inv) {
+            details = formatInvalidFormatMessage(inv);
+        } else if (cause instanceof com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException unr) {
+            details = "Campo desconocido: " + unr.getPropertyName();
+        } else {
+            // Si no es ninguna de las anteriores, intentamos ver si el mensaje tiene info útil
+            details = "Error de formato en el JSON o tipos de datos incompatibles.";
+        }
+
+        ApiResponse<Void> errorResponse = ApiResponse.<Void>builder()
+                .success(false)
+                .error(ApiError.builder()
+                        .code(HttpStatus.BAD_REQUEST.name())
+                        .message("Invalid request body")
+                        .details(details)
+                        .build())
+                .timestamp(LocalDateTime.now())
+                .build();
+
         return ResponseEntity.badRequest().body(errorResponse);
     }
 
-    @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<ErrorResponse> handleUnknowField(HttpMessageNotReadableException ex) {
-        if (ex.getCause() instanceof UnrecognizedPropertyException cause){
-            String field = cause.getPropertyName();
-            return ResponseEntity.badRequest().body(new ErrorResponse(400,
-                    "Unknown field: " + field,
-                    LocalDateTime.now())
-            );
-        }
-        if (ex.getCause() instanceof InvalidFormatException cause) {
+    // Método auxiliar para limpiar el código principal
+    private String formatInvalidFormatMessage(InvalidFormatException cause) {
+        String fieldPath = cause.getPath().stream()
+                .map(ref -> ref.getFieldName() != null ? ref.getFieldName() : "[" + ref.getIndex() + "]")
+                .collect(Collectors.joining("."));
 
-            String fieldPath = cause.getPath().stream()
-                    .map(ref -> ref.getPropertyName() != null
-                            ? ref.getPropertyName()
-                            : "[" + ref.getIndex() + "]")
-                    .collect(Collectors.joining("."));
-
-            String expectedType = cause.getTargetType().getSimpleName();
-            Object rejectedValue = cause.getValue();
-
-            String message = String.format(
-                    "El campo '%s' tiene un valor inválido. Valor recibido: '%s'. Tipo esperado: %s",
-                    fieldPath,
-                    rejectedValue,
-                    expectedType
-            );
-
-            return ResponseEntity.badRequest().body(
-                    new ErrorResponse(
-                            400,
-                            message,
-                            LocalDateTime.now()
-                    )
-            );
-        }
-        return ResponseEntity.badRequest().body(new ErrorResponse(400,
-                "Invalid request body",
-                LocalDateTime.now()
-        ));
+        return String.format(
+                "El campo '%s' tiene un valor inválido. Valor recibido: '%s'. Tipo esperado: %s",
+                fieldPath,
+                cause.getValue(),
+                cause.getTargetType().getSimpleName()
+        );
     }
 }
