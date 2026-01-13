@@ -20,8 +20,8 @@ public class mapper {
     public static Product toEntity (ProductCreateDto productCreateDto) {
         if (productCreateDto == null) return null;
         return Product.builder()
-                .name(productCreateDto.getName())
-                .price(productCreateDto.getPrice())
+                .name(productCreateDto.name())
+                .price(productCreateDto.price())
                 .active(true)
                 .build();
     }
