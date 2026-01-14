@@ -1,5 +1,6 @@
 package dev.rivasjf.food.server.Product.controller;
 
+import dev.rivasjf.food.server.Exeptions.dto.ApiResponseDto;
 import dev.rivasjf.food.server.Product.dto.ProductCreateDto;
 import dev.rivasjf.food.server.Product.dto.ProductResponseDto;
 import dev.rivasjf.food.server.Product.dto.ProductUpdateDto;
@@ -15,6 +16,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
@@ -30,8 +32,13 @@ public class ProductController {
             content = @Content(mediaType = "application/json", 
             array = @ArraySchema(schema = @Schema(implementation = ProductResponseDto.class))))
     @GetMapping()
-    public ResponseEntity<List<ProductResponseDto>> getAllProductsActive() {
-        return ResponseEntity.ok(ProductService.getAllProductsActive());
+    public ResponseEntity<ApiResponseDto<List<ProductResponseDto>>> getAllProductsActive() {
+        List<ProductResponseDto> products = ProductService.getAllProductsActive();
+        return ResponseEntity.ok(ApiResponseDto.<List<ProductResponseDto>>builder()
+                .success(true)
+                .data(products)
+                .timestamp(LocalDateTime.now())
+                .build());
     }
 
     @Operation(summary = "Create a new product", description = "Creates a new product with the provided details")
@@ -41,8 +48,13 @@ public class ProductController {
             @ApiResponse(responseCode = "400", description = "Invalid input data")
     })
     @PostMapping()
-    public ResponseEntity<ProductResponseDto> createProduct(@Valid @RequestBody ProductCreateDto productCreateDto) {
-        return ResponseEntity.ok(ProductService.createProduct(productCreateDto));
+    public ResponseEntity<ApiResponseDto<ProductResponseDto>> createProduct(@Valid @RequestBody ProductCreateDto productCreateDto) {
+        ProductResponseDto createdProduct = ProductService.createProduct(productCreateDto);
+        return ResponseEntity.ok(ApiResponseDto.<ProductResponseDto>builder()
+                .success(true)
+                .data(createdProduct)
+                .timestamp(LocalDateTime.now())
+                .build());
     }
 
     @Operation(summary = "Update a product", description = "Updates an existing product by its ID")
@@ -53,8 +65,13 @@ public class ProductController {
             @ApiResponse(responseCode = "400", description = "Invalid input data")
     })
     @PatchMapping("/{productId}")
-    public ResponseEntity<ProductResponseDto> updateProduct(@PathVariable Long productId,@Valid @RequestBody ProductUpdateDto productUpdateDto) {
-        return ResponseEntity.ok(ProductService.updateProduct(productId, productUpdateDto));
+    public ResponseEntity<ApiResponseDto<ProductResponseDto>> updateProduct(@PathVariable Long productId,@Valid @RequestBody ProductUpdateDto productUpdateDto) {
+        ProductResponseDto updatedProduct = ProductService.updateProduct(productId, productUpdateDto);
+        return ResponseEntity.ok(ApiResponseDto.<ProductResponseDto>builder()
+                .success(true)
+                .data(updatedProduct)
+                .timestamp(LocalDateTime.now())
+                .build());
     }
 
     @Operation(summary = "Delete a product", description = "Deletes a product by its ID")
@@ -63,8 +80,12 @@ public class ProductController {
             @ApiResponse(responseCode = "404", description = "Product not found")
     })
     @DeleteMapping("/{productId}")
-    public ResponseEntity<Void> deleteProduct(@PathVariable Long productId) {
-        ProductService.deleteProduct(productId);
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<ApiResponseDto<String>> deleteProduct(@PathVariable Long productId) {
+        String Message = ProductService.deleteProduct(productId);
+        return ResponseEntity.ok(ApiResponseDto.<String>builder()
+                .success(true)
+                .data(Message)
+                .timestamp(LocalDateTime.now())
+                .build());
     }
 }

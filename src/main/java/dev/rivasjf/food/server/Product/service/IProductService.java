@@ -11,6 +11,6 @@ public interface IProductService {
     List<ProductResponseDto> getAllProductsActive();
     ProductResponseDto createProduct(ProductCreateDto productCreateDto);
     ProductResponseDto updateProduct(Long productId, ProductUpdateDto productUpdateDto);
-    void deleteProduct(Long productId);
+    String deleteProduct(Long productId);
 
 }

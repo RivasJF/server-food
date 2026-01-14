@@ -41,10 +41,11 @@ public class ProductService implements IProductService{
     }
 
     @Override
-    public void deleteProduct(Long productId) {
+    public String deleteProduct(Long productId) {
         Product producto = repo.findById(productId)
                         .orElseThrow(() -> new NotFoundException("Not found Product with id: "+productId));
         producto.setActive(false);
         repo.save(producto);
+        return "Product deleted successfully";
     }
 }

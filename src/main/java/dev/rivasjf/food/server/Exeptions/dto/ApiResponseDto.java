@@ -5,7 +5,7 @@ import lombok.*;
 import java.time.LocalDateTime;
 
 @Builder
-public record ApiResponse<T> (
+public record ApiResponseDto<T> (
     boolean success,
     T data,
     ApiError error,

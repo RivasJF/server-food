@@ -2,7 +2,7 @@ package dev.rivasjf.food.server.Exeptions;
 
 import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import dev.rivasjf.food.server.Exeptions.dto.ApiError;
-import dev.rivasjf.food.server.Exeptions.dto.ApiResponse;
+import dev.rivasjf.food.server.Exeptions.dto.ApiResponseDto;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ApiResponse<Void>> handleValidation(MethodArgumentNotValidException ex) {
+    public ResponseEntity<ApiResponseDto<Void>> handleValidation(MethodArgumentNotValidException ex) {
 
         Map<String,String> errors = new HashMap<>();
 
@@ -30,7 +30,7 @@ public class GlobalExceptionHandler {
                         error.getDefaultMessage())
         );
 
-        ApiResponse<Void> errorResponses = ApiResponse.<Void>builder()
+        ApiResponseDto<Void> errorResponses = ApiResponseDto.<Void>builder()
                 .success(false)
                 .error(ApiError.builder()
                         .code(HttpStatus.BAD_REQUEST.name())
@@ -45,9 +45,9 @@ public class GlobalExceptionHandler {
 
     // Manage NotFoundException
     @ExceptionHandler(NotFoundException.class)
-    public ResponseEntity<ApiResponse<Void>> handleNotFoundException(NotFoundException ex) {
+    public ResponseEntity<ApiResponseDto<Void>> handleNotFoundException(NotFoundException ex) {
 
-        ApiResponse<Void> errorResponse = ApiResponse.<Void>builder()
+        ApiResponseDto<Void> errorResponse = ApiResponseDto.<Void>builder()
                 .success(false)
                 .error(ApiError.builder()
                         .code(HttpStatus.NOT_FOUND.name())
@@ -61,8 +61,8 @@ public class GlobalExceptionHandler {
 
     // Manage NoResourceFoundException
     @ExceptionHandler(NoResourceFoundException.class)
-    public ResponseEntity<ApiResponse<Void>> handleNoResourceFoundException(NoResourceFoundException ex) {
-        ApiResponse<Void> errorResponse = ApiResponse.<Void>builder()
+    public ResponseEntity<ApiResponseDto<Void>> handleNoResourceFoundException(NoResourceFoundException ex) {
+        ApiResponseDto<Void> errorResponse = ApiResponseDto.<Void>builder()
                 .success(false)
                 .error(ApiError.builder()
                         .code(HttpStatus.NOT_FOUND.name())
@@ -76,11 +76,11 @@ public class GlobalExceptionHandler {
 
     // Manage Path error
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-    public ResponseEntity<ApiResponse<Void>> handleMethodArgumentTypeMismatchException(MethodArgumentTypeMismatchException ex) {
+    public ResponseEntity<ApiResponseDto<Void>> handleMethodArgumentTypeMismatchException(MethodArgumentTypeMismatchException ex) {
         String errorDetails = String.format("The parameter '%s' of value '%s' could not be converted to type '%s'",
                 ex.getName(), ex.getValue(), ex.getRequiredType().getSimpleName());
 
-        ApiResponse<Void> errorResponse = ApiResponse.<Void>builder()
+        ApiResponseDto<Void> errorResponse = ApiResponseDto.<Void>builder()
                 .success(false)
                 .error(ApiError.builder()
                         .code(HttpStatus.BAD_REQUEST.name())
@@ -95,7 +95,7 @@ public class GlobalExceptionHandler {
 
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<ApiResponse<Void>> handleUnknowField(HttpMessageNotReadableException ex) {
+    public ResponseEntity<ApiResponseDto<Void>> handleUnknowField(HttpMessageNotReadableException ex) {
         Object details = null;
 
         // Obtenemos la causa raíz de la excepción
@@ -110,7 +110,7 @@ public class GlobalExceptionHandler {
             details = "Error de formato en el JSON o tipos de datos incompatibles.";
         }
 
-        ApiResponse<Void> errorResponse = ApiResponse.<Void>builder()
+        ApiResponseDto<Void> errorResponse = ApiResponseDto.<Void>builder()
                 .success(false)
                 .error(ApiError.builder()
                         .code(HttpStatus.BAD_REQUEST.name())
