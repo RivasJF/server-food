@@ -1,5 +1,6 @@
 package dev.rivasjf.food.server.Product.service;
 
+import dev.rivasjf.food.server.Exeptions.ConflictException;
 import dev.rivasjf.food.server.Exeptions.NotFoundException;
 import dev.rivasjf.food.server.Product.dto.ProductCreateDto;
 import dev.rivasjf.food.server.Product.dto.ProductResponseDto;
@@ -28,6 +29,9 @@ public class ProductService implements IProductService{
 
     @Override
     public ProductResponseDto createProduct(ProductCreateDto productCreateDto) {
+        if (repo.findByName(productCreateDto.name()).isPresent()) {
+            throw new ConflictException("Product with name " + productCreateDto.name() + " already exists");
+        }
         Product newProduct = mapper.toEntity(productCreateDto);
         return mapper.toDto(repo.save(newProduct));
     }
@@ -36,6 +40,9 @@ public class ProductService implements IProductService{
     public ProductResponseDto updateProduct(Long productId, ProductUpdateDto productUpdateDto) {
         Product product = repo.findById(productId)
                 .orElseThrow(() -> new NotFoundException("Not found Product with id: "+productId));
+        if (repo.findByName(productUpdateDto.name()).isPresent()){
+            throw new ConflictException("Product with name " + productUpdateDto.name() + " already exists");
+        }
         productUpdateDto.applyPatch(product);
         return mapper.toDto(repo.save(product));
     }

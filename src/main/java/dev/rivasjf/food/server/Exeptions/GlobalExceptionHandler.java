@@ -59,6 +59,22 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorResponse);
     }
 
+    // Manage ConflictException
+    @ExceptionHandler(ConflictException.class)
+    public ResponseEntity<ApiResponseDto<Void>> handleConflictException(ConflictException ex) {
+
+        ApiResponseDto<Void> errorResponse = ApiResponseDto.<Void>builder()
+                .success(false)
+                .error(ApiError.builder()
+                        .code(HttpStatus.CONFLICT.name())
+                        .message(ex.getMessage())
+                        .build())
+                .timestamp(LocalDateTime.now())
+                .build();
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(errorResponse);
+    }
+
     // Manage NoResourceFoundException
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<ApiResponseDto<Void>> handleNoResourceFoundException(NoResourceFoundException ex) {
