@@ -13,7 +13,7 @@ public class mapper {
                 .name(product.getName())
                 .price(product.getPrice())
                 .active(product.isActive())
-                .createdAt(product.getCreateAt())
+                .createdAt(product.getCreatedAt())
                 .build();
     }
 

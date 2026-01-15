@@ -15,7 +15,7 @@ public class Product {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, length = 100)
+    @Column(nullable = false, unique = true ,length = 100)
     private String name;
 
     @Column(nullable = false, precision = 8, scale = 2)
@@ -25,13 +25,13 @@ public class Product {
     @Builder.Default
     private boolean active = true;
 
-    @Column(nullable = false, name = "create_at")
-    private LocalDate createAt;
+    @Column(nullable = false, name = "created_at")
+    private LocalDate createdAt;
 
     @PrePersist
     public void prePersist() {
-        if (this.createAt == null) {
-            this.createAt = LocalDate.now();
+        if (this.createdAt == null) {
+            this.createdAt = LocalDate.now();
         }
     }
 }
