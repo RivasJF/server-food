@@ -1,0 +1,65 @@
+package dev.rivasjf.food.server.SaleSession.service;
+
+import dev.rivasjf.food.server.Exeptions.ConflictException;
+import dev.rivasjf.food.server.Product.entity.Product;
+import dev.rivasjf.food.server.Product.repository.ProductRepository;
+import dev.rivasjf.food.server.SaleSession.dto.SaleSessionCreateDto;
+import dev.rivasjf.food.server.SaleSession.dto.SaleSessionResponseDto;
+import dev.rivasjf.food.server.SaleSession.entity.SaleSession;
+import dev.rivasjf.food.server.SaleSession.entity.SaleSessionProducts;
+import dev.rivasjf.food.server.SaleSession.mapper.mapper;
+import dev.rivasjf.food.server.SaleSession.repository.SaleSessionProductsRepository;
+import dev.rivasjf.food.server.SaleSession.repository.SaleSessionRepository;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Service
+public class SaleSessionService implements ISaleSessionService{
+
+    final private SaleSessionRepository repoSaleSession;
+    final private SaleSessionProductsRepository repoSaleSessionProducts;
+    final private ProductRepository repoProduct;
+    public SaleSessionService(SaleSessionRepository repoSaleSession,
+                              SaleSessionProductsRepository repoSaleSessionProducts,
+                              ProductRepository repoProduct) {
+        this.repoSaleSession = repoSaleSession;
+        this.repoSaleSessionProducts = repoSaleSessionProducts;
+        this.repoProduct = repoProduct;
+    }
+
+    @Override
+    public SaleSessionResponseDto createSaleSession(SaleSessionCreateDto saleSessionCreateDto) {
+
+        if (repoSaleSession.findByActiveTrue() != null ){
+            throw new ConflictException("Ya existe session");
+        }
+
+        SaleSession session = SaleSession.builder()
+                .date(LocalDate.now())
+                .openedAt(LocalDateTime.now())
+                .active(true)
+                .build();
+
+        SaleSession newSession = repoSaleSession.save(session);
+
+        List<Product> ListProducts = repoProduct.findAllById(saleSessionCreateDto.productIds());
+
+        if(saleSessionCreateDto.productIds().size() != ListProducts.size()){
+            throw new ConflictException("Uno o más productos no existen");
+        }
+
+        List<SaleSessionProducts> relations = ListProducts.stream()
+                .map(product -> SaleSessionProducts.builder()
+                        .saleSession(newSession)
+                        .product(product)
+                        .price(product.getPrice())
+                        .build())
+                .toList();
+        repoSaleSessionProducts.saveAll(relations);
+
+        return mapper.toDto(newSession);
+    }
+}

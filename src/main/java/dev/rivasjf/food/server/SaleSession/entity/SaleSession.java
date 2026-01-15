@@ -19,13 +19,13 @@ public class SaleSession {
     @Column(nullable = false, unique = true)
     private LocalDate date;
 
-    @Column(nullable = false)
+    @Column(nullable = false, name = "opened_at")
     private LocalDateTime openedAt;
 
-    @Column()
+    @Column(name = "closed_at")
     private LocalDateTime closedAt;
 
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     @Builder.Default
     private boolean active = true;
 }
