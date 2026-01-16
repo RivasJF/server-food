@@ -10,7 +10,6 @@ import java.math.BigDecimal;
 @Schema(description = "DTO for updating an existing product")
 public record ProductUpdateDto(
 
-        @NotBlank(message = ERROR_MESSAGE_NAME_LENGTH)
     @Size(max = 100, message = ERROR_MESSAGE_NAME_LENGTH)
     @Schema(description = DESCRIPTION_NAME, example = "Cheeseburger", maxLength = 100)
     String name,

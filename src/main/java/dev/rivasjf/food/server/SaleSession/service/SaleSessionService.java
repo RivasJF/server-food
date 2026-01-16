@@ -1,6 +1,7 @@
 package dev.rivasjf.food.server.SaleSession.service;
 
 import dev.rivasjf.food.server.Exeptions.ConflictException;
+import dev.rivasjf.food.server.Exeptions.NotFoundException;
 import dev.rivasjf.food.server.Product.entity.Product;
 import dev.rivasjf.food.server.Product.repository.ProductRepository;
 import dev.rivasjf.food.server.SaleSession.dto.SaleSessionCreateDto;
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class SaleSessionService implements ISaleSessionService{
@@ -55,6 +57,7 @@ public class SaleSessionService implements ISaleSessionService{
                 .map(product -> SaleSessionProducts.builder()
                         .saleSession(newSession)
                         .product(product)
+                        .name(product.getName())
                         .price(product.getPrice())
                         .build())
                 .toList();
@@ -62,4 +65,18 @@ public class SaleSessionService implements ISaleSessionService{
 
         return mapper.toDto(newSession);
     }
+
+    @Override
+    public List<Product> getAllProductsOfSaleSession(Long saleSessionId) {
+        SaleSession saleSession = repoSaleSession.findById(saleSessionId)
+                .orElseThrow(() -> new NotFoundException("Not found SaleSession with id: "+saleSessionId));
+
+        List<SaleSessionProducts> relations = repoSaleSessionProducts.findBySaleSession(saleSession);
+
+        return relations.stream()
+                .map(SaleSessionProducts::getProduct)
+                .collect(Collectors.toList());
+    }
+
+
 }

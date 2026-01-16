@@ -1,6 +1,7 @@
 package dev.rivasjf.food.server.SaleSession.controller;
 
 import dev.rivasjf.food.server.Exeptions.dto.ApiResponseDto;
+import dev.rivasjf.food.server.Product.entity.Product;
 import dev.rivasjf.food.server.SaleSession.dto.SaleSessionCreateDto;
 import dev.rivasjf.food.server.SaleSession.dto.SaleSessionResponseDto;
 import dev.rivasjf.food.server.SaleSession.service.ISaleSessionService;
@@ -12,12 +13,10 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Tag(name = "Sale Sessions", description = "API for managing sale sessions")
 @RestController
@@ -40,6 +39,22 @@ public class SaleSessionController {
         return ResponseEntity.ok(ApiResponseDto.<SaleSessionResponseDto>builder()
                 .success(true)
                 .data(saleSession)
+                .timestamp(LocalDateTime.now())
+                .build());
+    }
+
+    @Operation(summary = "Get all products of a sale session", description = "Retrieves a list of all products associated with a sale session")
+    @ApiResponse(responseCode = "200", description = "Successfully retrieved list",
+            content = @Content(mediaType = "application/json",
+                    schema = @Schema(implementation = Product.class)))
+    @ApiResponse(responseCode = "404", description = "Sale session not found")
+    @GetMapping()
+    public ResponseEntity<ApiResponseDto<List<Product>>> getAllProductsOfSaleSession(@RequestParam Long saleSessionId) {
+        List<Product> products = saleSessionService.getAllProductsOfSaleSession(saleSessionId);
+
+        return ResponseEntity.ok(ApiResponseDto.<List<Product>>builder()
+                .success(true)
+                .data(products)
                 .timestamp(LocalDateTime.now())
                 .build());
     }
