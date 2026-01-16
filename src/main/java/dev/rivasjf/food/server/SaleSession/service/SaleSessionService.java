@@ -6,12 +6,14 @@ import dev.rivasjf.food.server.Product.entity.Product;
 import dev.rivasjf.food.server.Product.repository.ProductRepository;
 import dev.rivasjf.food.server.SaleSession.dto.SaleSessionCreateDto;
 import dev.rivasjf.food.server.SaleSession.dto.SaleSessionResponseDto;
+import dev.rivasjf.food.server.SaleSession.dto.SaleSessionUpdateDto;
 import dev.rivasjf.food.server.SaleSession.entity.SaleSession;
 import dev.rivasjf.food.server.SaleSession.entity.SaleSessionProducts;
 import dev.rivasjf.food.server.SaleSession.mapper.mapper;
 import dev.rivasjf.food.server.SaleSession.repository.SaleSessionProductsRepository;
 import dev.rivasjf.food.server.SaleSession.repository.SaleSessionRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -33,6 +35,7 @@ public class SaleSessionService implements ISaleSessionService{
     }
 
     @Override
+    @Transactional
     public SaleSessionResponseDto createSaleSession(SaleSessionCreateDto saleSessionCreateDto) {
 
         if (repoSaleSession.findByActiveTrue() != null ){
@@ -78,5 +81,38 @@ public class SaleSessionService implements ISaleSessionService{
                 .collect(Collectors.toList());
     }
 
+    @Override
+    @Transactional
+    public SaleSessionResponseDto updateSaleSessionProducts(Long saleSessionId, SaleSessionUpdateDto saleSessionUpdateDto) {
+        SaleSession saleSession = repoSaleSession.findById(saleSessionId)
+                .orElseThrow(() -> new NotFoundException("Not found SaleSession with id: " + saleSessionId));
 
+        if (!saleSession.isActive()) {
+            throw new ConflictException("Cannot update a closed session");
+        }
+
+        // 1. Eliminar productos existentes de la sesión
+        List<SaleSessionProducts> existingProducts = repoSaleSessionProducts.findBySaleSession(saleSession);
+        repoSaleSessionProducts.deleteAll(existingProducts);
+
+        // 2. Obtener los nuevos productos
+        List<Product> newProducts = repoProduct.findAllById(saleSessionUpdateDto.productIds());
+        if (saleSessionUpdateDto.productIds().size() != newProducts.size()) {
+            throw new ConflictException("One or more products do not exist");
+        }
+
+        // 3. Crear las nuevas relaciones guardando el snapshot de nombre y precio
+        List<SaleSessionProducts> newRelations = newProducts.stream()
+                .map(product -> SaleSessionProducts.builder()
+                        .saleSession(saleSession)
+                        .product(product)
+                        .name(product.getName()) // Guardamos snapshot del nombre
+                        .price(product.getPrice()) // Guardamos snapshot del precio
+                        .build())
+                .toList();
+        
+        repoSaleSessionProducts.saveAll(newRelations);
+
+        return mapper.toDto(saleSession);
+    }
 }

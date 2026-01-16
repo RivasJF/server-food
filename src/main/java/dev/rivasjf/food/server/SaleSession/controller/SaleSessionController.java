@@ -4,6 +4,7 @@ import dev.rivasjf.food.server.Exeptions.dto.ApiResponseDto;
 import dev.rivasjf.food.server.Product.entity.Product;
 import dev.rivasjf.food.server.SaleSession.dto.SaleSessionCreateDto;
 import dev.rivasjf.food.server.SaleSession.dto.SaleSessionResponseDto;
+import dev.rivasjf.food.server.SaleSession.dto.SaleSessionUpdateDto;
 import dev.rivasjf.food.server.SaleSession.service.ISaleSessionService;
 import dev.rivasjf.food.server.SaleSession.service.SaleSessionService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -48,13 +49,31 @@ public class SaleSessionController {
             content = @Content(mediaType = "application/json",
                     schema = @Schema(implementation = Product.class)))
     @ApiResponse(responseCode = "404", description = "Sale session not found")
-    @GetMapping()
-    public ResponseEntity<ApiResponseDto<List<Product>>> getAllProductsOfSaleSession(@RequestParam Long saleSessionId) {
+    @GetMapping("/{saleSessionId}")
+    public ResponseEntity<ApiResponseDto<List<Product>>> getAllProductsOfSaleSession(@PathVariable Long saleSessionId) {
         List<Product> products = saleSessionService.getAllProductsOfSaleSession(saleSessionId);
 
         return ResponseEntity.ok(ApiResponseDto.<List<Product>>builder()
                 .success(true)
                 .data(products)
+                .timestamp(LocalDateTime.now())
+                .build());
+    }
+
+    @Operation(summary = "Update sale session products", description = "Updates the products associated with a sale session")
+    @ApiResponse(responseCode = "200", description = "Sale session",
+            content = @Content(mediaType = "application/json",
+                    schema = @Schema(implementation = SaleSessionResponseDto.class)))
+    @ApiResponse(responseCode = "404", description = "Sale session not found")
+    @ApiResponse(responseCode = "409", description = "Cannot update a closed session")
+    @ApiResponse(responseCode = "409", description = "One or more products do not exist")
+    @PutMapping("/{saleSessionId}")
+    public ResponseEntity<ApiResponseDto<SaleSessionResponseDto>> updateProductsOfSaleSession(@PathVariable Long saleSessionId,@Valid @RequestBody SaleSessionUpdateDto saleSessionUpdateDto) {
+        SaleSessionResponseDto saleSession = saleSessionService.updateSaleSessionProducts(saleSessionId, saleSessionUpdateDto);
+
+        return ResponseEntity.ok(ApiResponseDto.<SaleSessionResponseDto>builder()
+                .success(true)
+                .data(saleSession)
                 .timestamp(LocalDateTime.now())
                 .build());
     }
