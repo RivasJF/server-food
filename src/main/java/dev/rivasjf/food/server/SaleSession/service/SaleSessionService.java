@@ -60,8 +60,6 @@ public class SaleSessionService implements ISaleSessionService{
                 .map(product -> SaleSessionProducts.builder()
                         .saleSession(newSession)
                         .product(product)
-                        .name(product.getName())
-                        .price(product.getPrice())
                         .build())
                 .toList();
         repoSaleSessionProducts.saveAll(relations);
@@ -106,8 +104,6 @@ public class SaleSessionService implements ISaleSessionService{
                 .map(product -> SaleSessionProducts.builder()
                         .saleSession(saleSession)
                         .product(product)
-                        .name(product.getName()) // Guardamos snapshot del nombre
-                        .price(product.getPrice()) // Guardamos snapshot del precio
                         .build())
                 .toList();
         
