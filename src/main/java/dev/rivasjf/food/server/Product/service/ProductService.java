@@ -40,9 +40,13 @@ public class ProductService implements IProductService{
     public ProductResponseDto updateProduct(Long productId, ProductUpdateDto productUpdateDto) {
         Product product = repo.findById(productId)
                 .orElseThrow(() -> new NotFoundException("Not found Product with id: "+productId));
-        if (repo.findByName(productUpdateDto.name()).isPresent()){
-            throw new ConflictException("Product with name " + productUpdateDto.name() + " already exists");
-        }
+        
+        repo.findByName(productUpdateDto.name()).ifPresent(existingProduct -> {
+            if (!existingProduct.getId().equals(productId)) {
+                throw new ConflictException("Product with name " + productUpdateDto.name() + " already exists");
+            }
+        });
+
         productUpdateDto.applyPatch(product);
         return mapper.toDto(repo.save(product));
     }
