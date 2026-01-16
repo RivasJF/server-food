@@ -42,6 +42,10 @@ public class SaleSessionService implements ISaleSessionService{
             throw new ConflictException("Ya existe session");
         }
 
+        if (repoSaleSession.existsByDate(LocalDate.now())) {
+            throw new ConflictException("Ya existe session");
+        }
+
         SaleSession session = SaleSession.builder()
                 .date(LocalDate.now())
                 .openedAt(LocalDateTime.now())
@@ -109,6 +113,19 @@ public class SaleSessionService implements ISaleSessionService{
         
         repoSaleSessionProducts.saveAll(newRelations);
 
+        return mapper.toDto(saleSession);
+    }
+
+    @Override
+    public SaleSessionResponseDto closeSaleSession(Long saleSessionId) {
+        SaleSession saleSession = repoSaleSession.findById(saleSessionId)
+                .orElseThrow(() -> new NotFoundException("Not found SaleSession with id: " + saleSessionId));
+        if (!saleSession.isActive()) {
+            throw new ConflictException("Cannot close a closed session");
+        }
+        saleSession.setActive(false);
+        saleSession.setClosedAt(LocalDateTime.now());
+        repoSaleSession.save(saleSession);
         return mapper.toDto(saleSession);
     }
 }

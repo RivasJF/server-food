@@ -6,7 +6,6 @@ import dev.rivasjf.food.server.SaleSession.dto.SaleSessionCreateDto;
 import dev.rivasjf.food.server.SaleSession.dto.SaleSessionResponseDto;
 import dev.rivasjf.food.server.SaleSession.dto.SaleSessionUpdateDto;
 import dev.rivasjf.food.server.SaleSession.service.ISaleSessionService;
-import dev.rivasjf.food.server.SaleSession.service.SaleSessionService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -70,6 +69,23 @@ public class SaleSessionController {
     @PutMapping("/{saleSessionId}")
     public ResponseEntity<ApiResponseDto<SaleSessionResponseDto>> updateProductsOfSaleSession(@PathVariable Long saleSessionId,@Valid @RequestBody SaleSessionUpdateDto saleSessionUpdateDto) {
         SaleSessionResponseDto saleSession = saleSessionService.updateSaleSessionProducts(saleSessionId, saleSessionUpdateDto);
+
+        return ResponseEntity.ok(ApiResponseDto.<SaleSessionResponseDto>builder()
+                .success(true)
+                .data(saleSession)
+                .timestamp(LocalDateTime.now())
+                .build());
+    }
+
+    @Operation(summary = "Close a sale session", description = "Closes a sale session by its ID")
+    @ApiResponse(responseCode = "200", description = "Sale session closed successfully",
+            content = @Content(mediaType = "application/json",
+                    schema = @Schema(implementation = SaleSessionResponseDto.class)))
+    @ApiResponse(responseCode = "404", description = "Sale session not found")
+    @ApiResponse(responseCode = "409", description = "Cannot close a closed session")
+    @PatchMapping("/{saleSessionId}")
+    public ResponseEntity<ApiResponseDto<SaleSessionResponseDto>> closeSaleSession(@PathVariable Long saleSessionId) {
+        SaleSessionResponseDto saleSession = saleSessionService.closeSaleSession(saleSessionId);
 
         return ResponseEntity.ok(ApiResponseDto.<SaleSessionResponseDto>builder()
                 .success(true)

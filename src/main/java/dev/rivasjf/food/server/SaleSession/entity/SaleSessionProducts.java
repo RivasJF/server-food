@@ -4,8 +4,6 @@ import dev.rivasjf.food.server.Product.entity.Product;
 import jakarta.persistence.*;
 import lombok.*;
 
-import java.math.BigDecimal;
-
 @Getter @Setter
 @Builder @NoArgsConstructor @AllArgsConstructor
 @Entity

@@ -25,7 +25,7 @@ public class SaleSession {
     @Column(name = "closed_at")
     private LocalDateTime closedAt;
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false)
     @Builder.Default
     private boolean active = true;
 }
