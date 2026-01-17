@@ -94,4 +94,18 @@ public class SaleSessionController {
                 .build());
     }
 
+    @Operation(summary = "Get active sale session", description = "Retrieves the active sale session")
+    @ApiResponse(responseCode = "200", description = "Successfully retrieved active sale session")
+    @ApiResponse(responseCode = "404", description = "No se encontro ninguna session activa")
+    @GetMapping("/active")
+    public ResponseEntity<ApiResponseDto<SaleSessionResponseDto>> getSaleSessionActive() {
+        SaleSessionResponseDto saleSession = saleSessionService.getSaleSessionActive();
+
+        return ResponseEntity.ok(ApiResponseDto.<SaleSessionResponseDto>builder()
+                .success(true)
+                .data(saleSession)
+                .timestamp(LocalDateTime.now())
+                .build());
+    }
+
 }

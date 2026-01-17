@@ -13,4 +13,5 @@ public interface ISaleSessionService {
     List<Product> getAllProductsOfSaleSession(Long saleSessionId);
     SaleSessionResponseDto updateSaleSessionProducts(Long saleSessionId, SaleSessionUpdateDto saleSessionUpdateDto);
     SaleSessionResponseDto closeSaleSession(Long saleSessionId);
+    SaleSessionResponseDto getSaleSessionActive();
 }

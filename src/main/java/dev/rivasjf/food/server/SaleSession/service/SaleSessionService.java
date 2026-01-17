@@ -128,4 +128,13 @@ public class SaleSessionService implements ISaleSessionService{
         repoSaleSession.save(saleSession);
         return mapper.toDto(saleSession);
     }
+
+    @Override
+    public SaleSessionResponseDto getSaleSessionActive() {
+        SaleSession saleSession = repoSaleSession.findByActiveTrue();
+        if (saleSession == null) {
+            throw new NotFoundException("No se encontro ninguna session activa");
+        }
+        return mapper.toDto(saleSession);
+    }
 }
