@@ -16,7 +16,7 @@ public record ProductUpdateDto(
 
 
     @DecimalMin(value = "0.0", inclusive = false, message = ERROR_MESSAGE_PRICE)
-    @Digits(integer = 6, fraction = 2)
+    @Digits(integer = 6, fraction = 2, message = ERROR_MESSAGE_PRICE_FORMAT)
     @Schema(description = DESCRIPTION_PRICE, example = "15.00", minimum = "0.01")
     BigDecimal price
 ) {
@@ -26,10 +26,13 @@ public record ProductUpdateDto(
     }
 
     private static final String ERROR_MESSAGE_NAME_LENGTH =
-            "Title must be between 1 and 100 characters";
+            "Nombre debe tener como máximo 100 caracteres";
 
     private static final String ERROR_MESSAGE_PRICE =
-            "Price must be greater than 0.0";
+            "Precio debe ser mayor que 0.0";
+
+    private static final String ERROR_MESSAGE_PRICE_FORMAT =
+            "Precio debe tener 8 digitos,(6 enteros, 2 decimales)";
 
     private static final String DESCRIPTION_NAME =
             "New name of the product";

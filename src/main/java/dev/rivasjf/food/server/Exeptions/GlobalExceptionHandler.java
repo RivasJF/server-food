@@ -34,7 +34,7 @@ public class GlobalExceptionHandler {
                 .success(false)
                 .error(ApiError.builder()
                         .code(HttpStatus.BAD_REQUEST.name())
-                        .message("Validation error")
+                        .message("Peticion Invalida")
                         .details(errors)
                         .build())
                 .timestamp(LocalDateTime.now())

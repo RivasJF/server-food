@@ -30,7 +30,7 @@ public class ProductService implements IProductService{
     @Override
     public ProductResponseDto createProduct(ProductCreateDto productCreateDto) {
         if (repo.findByName(productCreateDto.name()).isPresent()) {
-            throw new ConflictException("Product with name " + productCreateDto.name() + " already exists");
+            throw new ConflictException(productCreateDto.name() + " ya existe.");
         }
         Product newProduct = mapper.toEntity(productCreateDto);
         return mapper.toDto(repo.save(newProduct));
@@ -39,11 +39,11 @@ public class ProductService implements IProductService{
     @Override
     public ProductResponseDto updateProduct(Long productId, ProductUpdateDto productUpdateDto) {
         Product product = repo.findById(productId)
-                .orElseThrow(() -> new NotFoundException("Not found Product with id: "+productId));
+                .orElseThrow(() -> new NotFoundException("Producto no encontrado"));
         
         repo.findByName(productUpdateDto.name()).ifPresent(existingProduct -> {
             if (!existingProduct.getId().equals(productId)) {
-                throw new ConflictException("Product with name " + productUpdateDto.name() + " already exists");
+                throw new ConflictException(productUpdateDto.name() + " ya existe.");
             }
         });
 
@@ -54,9 +54,9 @@ public class ProductService implements IProductService{
     @Override
     public String deleteProduct(Long productId) {
         Product producto = repo.findById(productId)
-                        .orElseThrow(() -> new NotFoundException("Not found Product with id: "+productId));
+                        .orElseThrow(() -> new NotFoundException("Producto no encontrado"));
         producto.setActive(false);
         repo.save(producto);
-        return "Product deleted successfully";
+        return "Producto eliminado";
     }
 }
