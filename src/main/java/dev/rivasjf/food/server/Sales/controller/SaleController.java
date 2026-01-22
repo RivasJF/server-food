@@ -1,9 +1,9 @@
-package dev.rivasjf.food.server.sales.controller;
+package dev.rivasjf.food.server.Sales.controller;
 
 import dev.rivasjf.food.server.Exeptions.dto.ApiResponseDto;
-import dev.rivasjf.food.server.sales.dto.SaleCreateDto;
-import dev.rivasjf.food.server.sales.dto.SaleResponseDto;
-import dev.rivasjf.food.server.sales.service.ISaleService;
+import dev.rivasjf.food.server.Sales.dto.SaleCreateDto;
+import dev.rivasjf.food.server.Sales.dto.SaleResponseDto;
+import dev.rivasjf.food.server.Sales.service.ISaleService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;

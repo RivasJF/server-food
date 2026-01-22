@@ -1,6 +1,6 @@
-package dev.rivasjf.food.server.sales.repository;
+package dev.rivasjf.food.server.Sales.repository;
 
-import dev.rivasjf.food.server.sales.entity.Sale;
+import dev.rivasjf.food.server.Sales.entity.Sale;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

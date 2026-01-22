@@ -1,9 +1,9 @@
-package dev.rivasjf.food.server.sales.mapper;
+package dev.rivasjf.food.server.Sales.mapper;
 
-import dev.rivasjf.food.server.sales.dto.SaleProductResponseDto;
-import dev.rivasjf.food.server.sales.dto.SaleResponseDto;
-import dev.rivasjf.food.server.sales.entity.Sale;
-import dev.rivasjf.food.server.sales.entity.SaleDetails;
+import dev.rivasjf.food.server.Sales.dto.SaleProductResponseDto;
+import dev.rivasjf.food.server.Sales.dto.SaleResponseDto;
+import dev.rivasjf.food.server.Sales.entity.Sale;
+import dev.rivasjf.food.server.Sales.entity.SaleDetails;
 
 import java.util.List;
 

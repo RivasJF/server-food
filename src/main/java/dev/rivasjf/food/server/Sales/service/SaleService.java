@@ -1,4 +1,4 @@
-package dev.rivasjf.food.server.sales.service;
+package dev.rivasjf.food.server.Sales.service;
 
 import dev.rivasjf.food.server.Exeptions.ConflictException;
 import dev.rivasjf.food.server.Exeptions.NotFoundException;
@@ -6,15 +6,15 @@ import dev.rivasjf.food.server.Product.entity.Product;
 import dev.rivasjf.food.server.Product.repository.ProductRepository;
 import dev.rivasjf.food.server.SaleSession.entity.SaleSession;
 import dev.rivasjf.food.server.SaleSession.repository.SaleSessionRepository;
-import dev.rivasjf.food.server.sales.dto.SaleProductCreateDto;
-import dev.rivasjf.food.server.sales.dto.SaleProductResponseDto;
-import dev.rivasjf.food.server.sales.dto.SaleCreateDto;
-import dev.rivasjf.food.server.sales.dto.SaleResponseDto;
-import dev.rivasjf.food.server.sales.entity.Sale;
-import dev.rivasjf.food.server.sales.entity.SaleDetails;
-import dev.rivasjf.food.server.sales.mapper.mapper;
-import dev.rivasjf.food.server.sales.repository.SaleDetailsRepository;
-import dev.rivasjf.food.server.sales.repository.SaleRepository;
+import dev.rivasjf.food.server.Sales.dto.SaleProductCreateDto;
+import dev.rivasjf.food.server.Sales.dto.SaleProductResponseDto;
+import dev.rivasjf.food.server.Sales.dto.SaleCreateDto;
+import dev.rivasjf.food.server.Sales.dto.SaleResponseDto;
+import dev.rivasjf.food.server.Sales.entity.Sale;
+import dev.rivasjf.food.server.Sales.entity.SaleDetails;
+import dev.rivasjf.food.server.Sales.mapper.mapper;
+import dev.rivasjf.food.server.Sales.repository.SaleDetailsRepository;
+import dev.rivasjf.food.server.Sales.repository.SaleRepository;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;

@@ -1,4 +1,4 @@
-package dev.rivasjf.food.server.sales.entity;
+package dev.rivasjf.food.server.Sales.entity;
 
 import dev.rivasjf.food.server.Product.entity.Product;
 import jakarta.persistence.*;
