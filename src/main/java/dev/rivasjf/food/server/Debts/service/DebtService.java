@@ -1,14 +1,13 @@
 package dev.rivasjf.food.server.Debts.service;
 
-import dev.rivasjf.food.server.Debts.dto.DebtCreateDto;
-import dev.rivasjf.food.server.Debts.dto.DebtDataResponseDto;
-import dev.rivasjf.food.server.Debts.dto.DebtorResponseDto;
+import dev.rivasjf.food.server.Debts.dto.*;
 import dev.rivasjf.food.server.Debts.entity.Debt;
 import dev.rivasjf.food.server.Debts.entity.Debtor;
 import dev.rivasjf.food.server.Debts.entity.DebtsStatus;
 import dev.rivasjf.food.server.Debts.mapper.mapper;
 import dev.rivasjf.food.server.Debts.repository.DebtRepository;
 import dev.rivasjf.food.server.Debts.repository.DebtorRepository;
+import dev.rivasjf.food.server.Exeptions.NotFoundException;
 import dev.rivasjf.food.server.Sales.dto.SaleCreateDto;
 import dev.rivasjf.food.server.Sales.dto.SaleResponseDto;
 import dev.rivasjf.food.server.Sales.entity.Sale;
@@ -18,6 +17,9 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 public class DebtService implements IDebtService{
@@ -85,7 +87,97 @@ public class DebtService implements IDebtService{
     }
 
     @Override
-    public DebtorResponseDto getAllDebtors() {
-        return null;
+    public List<DebtorResponseDto> getAllDebtors() {
+        return debtorRepository.findAll().stream()
+                .map(mapper::toDto)
+                .toList();
+    }
+
+    @Override
+    public DebtTotalResponseDto getTotalDebts() {
+        List<Debtor> activeDebtors = debtorRepository.findAllActive();
+
+        List<DebtsStatus> statuses = List.of(DebtsStatus.PENDING, DebtsStatus.PARTIAL);
+
+        List<Debt> allDebts = debtRepository.findByDebtorInAndStatusIn(activeDebtors, statuses);
+
+        Map<Long, List<Debt>> debtsByDebtorId = allDebts.stream()
+                .collect(Collectors.groupingBy(debt -> debt.getDebtor().getId()));
+
+        List<DebtorAmountResponseDto> debtors = activeDebtors.stream()
+                .map(debtor -> {
+                    List<Debt> debts = debtsByDebtorId.get(debtor.getId());
+                    BigDecimal amount = debts.stream()
+                            .map(Debt::getAmount)
+                            .reduce(BigDecimal.ZERO, BigDecimal::add);
+                    return DebtorAmountResponseDto.builder()
+                            .id(debtor.getId())
+                            .name(debtor.getName())
+                            .active(debtor.getActive())
+                            .amount(amount)
+                            .build();
+                })
+                .collect(Collectors.toList());
+
+        BigDecimal totalDebts = allDebts.stream()
+                .map(Debt::getAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        return DebtTotalResponseDto.builder()
+                .debtors(debtors)
+                .total(totalDebts)
+                .build();
+    }
+
+    @Override
+    public List<DebtorWithDebtsResponseDto> getAllActiveDebtorsWithPendingOrPartialDebts() {
+        List<Debtor> activeDebtors = debtorRepository.findAllActive();
+        List<DebtsStatus> statuses = List.of(DebtsStatus.PENDING, DebtsStatus.PARTIAL);
+
+        // Optimize by fetching all relevant debts in one query if possible, or iterate.
+        // Given the previous implementation was N+1, let's try to improve it or keep it simple if volume is low.
+        // However, to be safe and efficient, let's fetch debts for these debtors.
+        
+        List<Debt> allDebts = debtRepository.findByDebtorInAndStatusIn(activeDebtors, statuses);
+
+        Map<Long, List<Debt>> debtsByDebtorId = allDebts.stream()
+                .collect(Collectors.groupingBy(debt -> debt.getDebtor().getId()));
+
+        return activeDebtors.stream()
+                .filter(debtor -> debtsByDebtorId.containsKey(debtor.getId()))
+                .map(debtor -> {
+                    List<Debt> debts = debtsByDebtorId.get(debtor.getId());
+                    List<DebtResponseDto> debtDtos = debts.stream()
+                            .map(mapper::toDto)
+                            .collect(Collectors.toList());
+
+                    return DebtorWithDebtsResponseDto.builder()
+                            .id(debtor.getId())
+                            .name(debtor.getName())
+                            .active(debtor.getActive())
+                            .debts(debtDtos)
+                            .build();
+                })
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public DebtorWithDebtsResponseDto getDebtorWithDebts(Long debtorId) {
+        Debtor debtor = debtorRepository.findById(debtorId)
+                .orElseThrow(() -> new NotFoundException("Debtor not found"));
+        List<DebtsStatus> statuses = List.of(DebtsStatus.PENDING, DebtsStatus.PARTIAL);
+
+        List<Debt> allDebts = debtRepository.findByDebtorIdAndStatusIn(debtor.getId(), statuses);
+
+        System.out.println(allDebts);
+
+        return  DebtorWithDebtsResponseDto.builder()
+                .id(debtor.getId())
+                .name(debtor.getName())
+                .active(debtor.getActive())
+                .debts(allDebts.stream()
+                        .map(mapper::toDto)
+                        .toList())
+                .build();
     }
 }
