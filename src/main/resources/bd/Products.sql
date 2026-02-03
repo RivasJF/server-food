@@ -18,13 +18,13 @@ CREATE TABLE sale_sessions (
 
 CREATE TABLE sale_session_products (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    sale_sessions_id BIGINT NOT NULL,
-    products_id BIGINT NOT NULL,
+    sale_session_id BIGINT NOT NULL,
+    product_id BIGINT NOT NULL,
     CONSTRAINT fk_ssp_sale_session
-        FOREIGN KEY (sale_sessions_id)
+        FOREIGN KEY (sale_session_id)
         REFERENCES sale_sessions (id),
     CONSTRAINT fk_ssp_product
-        FOREIGN KEY (products_id)
+        FOREIGN KEY (product_id)
         REFERENCES products (id)
 );
 
@@ -33,9 +33,9 @@ CREATE TABLE sales (
     discount NUMERIC(8,2) NOT NULL,
     total NUMERIC(8,2) NOT NULL,
     created_at TIMESTAMP NOT NULL,
-    sale_sessions_id BIGINT NOT NULL,
+    sale_session_id BIGINT NOT NULL,
     CONSTRAINT fk_sales_sale_session
-        FOREIGN KEY (sale_sessions_id)
+        FOREIGN KEY (sale_session_id)
         REFERENCES sale_sessions (id)
 );
 
@@ -67,15 +67,15 @@ CREATE TABLE debts(
     amount NUMERIC(8,2) NOT NULL,
     date DATE NOT NULL,
     status VARCHAR(10) NOT NULL,
-    debtors_id BIGINT NOT NULL,
-    sales_id BIGINT NOT NULL,
+    debtor_id BIGINT NOT NULL,
+    sale_id BIGINT NOT NULL,
     CONSTRAINT fk_debts_debtor
-        FOREIGN KEY (debtors_id)
+        FOREIGN KEY (debtor_id)
         REFERENCES debtors (id),
     CONSTRAINT fk_debts_sale
-        FOREIGN KEY (sales_id)
+        FOREIGN KEY (sale_id)
         REFERENCES sales (id),
-    CONSTRAINT uk_debts_sales_id UNIQUE (sales_id)
+    CONSTRAINT uk_debts_sales_id UNIQUE (sale_id)
 );
 
 
