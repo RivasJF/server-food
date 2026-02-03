@@ -117,11 +117,10 @@ public class SaleSessionService implements ISaleSessionService{
     }
 
     @Override
-    public SaleSessionResponseDto closeSaleSession(Long saleSessionId) {
-        SaleSession saleSession = repoSaleSession.findById(saleSessionId)
-                .orElseThrow(() -> new NotFoundException("Not found SaleSession with id: " + saleSessionId));
-        if (!saleSession.isActive()) {
-            throw new ConflictException("Cannot close a closed session");
+    public SaleSessionResponseDto closeSaleSession() {
+        SaleSession saleSession = repoSaleSession.findByActiveTrue();
+        if (saleSession == null) {
+            throw new NotFoundException("No se encontro ninguna session activa");
         }
         saleSession.setActive(false);
         saleSession.setClosedAt(LocalDateTime.now());

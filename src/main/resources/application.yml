@@ -6,10 +6,10 @@ spring:
       enabled: always
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/food_db
+    url: ${URL}
     driverClassName: org.postgresql.Driver
-    username: admin_food
-    password: 12345
+    username: ${USER_DB}
+    password: ${PASSWORD_DB}
 
   jpa:
     hibernate:
@@ -19,9 +19,5 @@ spring:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
 
-#  h2:
-#    console:
-#      enabled: true
-
 server:
-  port: 3000
+  port: ${PORT}

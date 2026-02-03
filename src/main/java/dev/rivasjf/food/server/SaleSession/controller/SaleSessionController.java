@@ -83,9 +83,9 @@ public class SaleSessionController {
                     schema = @Schema(implementation = SaleSessionResponseDto.class)))
     @ApiResponse(responseCode = "404", description = "Sale session not found")
     @ApiResponse(responseCode = "409", description = "Cannot close a closed session")
-    @PatchMapping("/{saleSessionId}")
-    public ResponseEntity<ApiResponseDto<SaleSessionResponseDto>> closeSaleSession(@PathVariable Long saleSessionId) {
-        SaleSessionResponseDto saleSession = saleSessionService.closeSaleSession(saleSessionId);
+    @PatchMapping("/close")
+    public ResponseEntity<ApiResponseDto<SaleSessionResponseDto>> closeSaleSession() {
+        SaleSessionResponseDto saleSession = saleSessionService.closeSaleSession();
 
         return ResponseEntity.ok(ApiResponseDto.<SaleSessionResponseDto>builder()
                 .success(true)
