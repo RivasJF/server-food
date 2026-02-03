@@ -16,10 +16,10 @@ public class SaleDetails {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
+    @Column(name = "product_name", nullable = false, length = 100)
     private String productName;
 
-    @Column(nullable = false, precision = 8, scale = 2)
+    @Column(name = "product_price", nullable = false, precision = 8, scale = 2)
     private BigDecimal productPrice;
 
     @Column(nullable = false)
