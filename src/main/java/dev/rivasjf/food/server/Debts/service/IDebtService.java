@@ -1,11 +1,8 @@
 package dev.rivasjf.food.server.Debts.service;
 
-import dev.rivasjf.food.server.Debts.dto.DebtCreateDto;
-import dev.rivasjf.food.server.Debts.dto.DebtDataResponseDto;
-import dev.rivasjf.food.server.Debts.dto.DebtTotalResponseDto;
-import dev.rivasjf.food.server.Debts.dto.DebtorResponseDto;
-import dev.rivasjf.food.server.Debts.dto.DebtorWithDebtsResponseDto;
+import dev.rivasjf.food.server.Debts.dto.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 public interface IDebtService {
@@ -14,4 +11,5 @@ public interface IDebtService {
     DebtTotalResponseDto getTotalDebts();
     List<DebtorWithDebtsResponseDto> getAllActiveDebtorsWithPendingOrPartialDebts();
     DebtorWithDebtsResponseDto getDebtorWithDebts(Long debtorId);
+    DebtorWithDebtsResponseDto paidDebts(DebtsPayCreateDto debtsPayCreateDto);
 }

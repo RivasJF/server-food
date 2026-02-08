@@ -10,6 +10,6 @@ import java.util.List;
 
 @Repository
 public interface DebtRepository extends JpaRepository<Debt, Long> {
-    List<Debt> findByDebtorIdAndStatusIn(Long debtorId, List<DebtsStatus> statuses);
+    List<Debt> findByDebtorIdAndStatusInOrderByDateAsc(Long debtorId, List<DebtsStatus> statuses);
     List<Debt> findByDebtorInAndStatusIn(List<Debtor> debtors, List<DebtsStatus> statuses);
 }

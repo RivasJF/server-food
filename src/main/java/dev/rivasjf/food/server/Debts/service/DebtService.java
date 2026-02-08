@@ -167,15 +167,47 @@ public class DebtService implements IDebtService{
                 .orElseThrow(() -> new NotFoundException("Debtor not found"));
         List<DebtsStatus> statuses = List.of(DebtsStatus.PENDING, DebtsStatus.PARTIAL);
 
-        List<Debt> allDebts = debtRepository.findByDebtorIdAndStatusIn(debtor.getId(), statuses);
-
-        System.out.println(allDebts);
+        List<Debt> allDebts = debtRepository.findByDebtorIdAndStatusInOrderByDateAsc(debtor.getId(), statuses);
 
         return  DebtorWithDebtsResponseDto.builder()
                 .id(debtor.getId())
                 .name(debtor.getName())
                 .active(debtor.getActive())
                 .debts(allDebts.stream()
+                        .map(mapper::toDto)
+                        .toList())
+                .build();
+    }
+
+    @Override
+    public DebtorWithDebtsResponseDto paidDebts(DebtsPayCreateDto debtsPayCreateDto) {
+        Debtor debtor = debtorRepository.findById(debtsPayCreateDto.debtorId())
+                .orElseThrow(() -> new NotFoundException("Debtor not found"));
+        List<DebtsStatus> statuses = List.of(DebtsStatus.PENDING, DebtsStatus.PARTIAL);
+
+        List<Debt> allDebts = debtRepository.findByDebtorIdAndStatusInOrderByDateAsc(debtor.getId(), statuses);
+
+        BigDecimal amountPay = debtsPayCreateDto.amount();
+
+        for ( Debt debt: allDebts){
+            if (amountPay.compareTo(debt.getAmount()) >= 0) {
+                amountPay = amountPay.subtract(debt.getAmount());
+                debt.setStatus(DebtsStatus.PAID);
+                debtRepository.save(debt);
+            } else {
+                debt.setAmount(debt.getAmount().subtract(amountPay));
+                debt.setStatus(DebtsStatus.PARTIAL);
+                debtRepository.save(debt);
+                break;
+            }
+        }
+
+        return DebtorWithDebtsResponseDto.builder()
+                .id(debtor.getId())
+                .name(debtor.getName())
+                .active(debtor.getActive())
+                .debts(allDebts.stream()
+                        .filter(debt -> debt.getStatus() != DebtsStatus.PAID)
                         .map(mapper::toDto)
                         .toList())
                 .build();
