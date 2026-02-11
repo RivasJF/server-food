@@ -58,6 +58,9 @@ public class DebtService implements IDebtService{
                     .name(debtCreateDto.nameDebtor())
                     .active(true)
                     .build();
+        }else {
+            debtor.setActive(true);
+            debtorRepository.save(debtor);
         }
         debtor = debtorRepository.save(debtor);
 
@@ -202,14 +205,21 @@ public class DebtService implements IDebtService{
             }
         }
 
+        List<DebtResponseDto> remainingDebts = allDebts.stream()
+                .filter(debt -> debt.getStatus() != DebtsStatus.PAID)
+                .map(mapper::toDto)
+                .toList();
+
+        if (remainingDebts.isEmpty()) {
+            debtor.setActive(false);
+            debtor = debtorRepository.save(debtor);
+        }
+
         return DebtorWithDebtsResponseDto.builder()
                 .id(debtor.getId())
                 .name(debtor.getName())
                 .active(debtor.getActive())
-                .debts(allDebts.stream()
-                        .filter(debt -> debt.getStatus() != DebtsStatus.PAID)
-                        .map(mapper::toDto)
-                        .toList())
+                .debts(remainingDebts)
                 .build();
     }
 }
